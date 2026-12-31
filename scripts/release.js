@@ -7,7 +7,7 @@ import { defaults } from "../src/branding/identity.js";
 import { pages } from "../src/branding/pages.js";
 
 const root = resolve(import.meta.dirname, "..");
-const output = resolve(root, "releases");
+const output = process.argv[2] ? resolve(process.argv[2]) : resolve(root, "releases");
 const { version } = JSON.parse(await readFile(resolve(root,"package.json"),"utf8"));
 const prefix = "M44-ImageHost-v" + version;
 const timestamp = new Date(2024,0,1,0,0,0);
@@ -60,6 +60,7 @@ await archive("docker",prefix+"-Docker.zip",{
 });
 await archive("shared-hosting",prefix+"-Shared-Hosting.zip",{
   ...docs,...frontend,...shared,
+  "START-HERE.html":await readFile(resolve(root,"shared-hosting/START-HERE.html")),
   "private/branding-defaults.json":Buffer.from(JSON.stringify(defaults)),
   "private/pages.json":Buffer.from(JSON.stringify(pages)),
 });

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Install M44 ImageHost on IONOS</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.6 system-ui, sans-serif; color: #18213a; background: #f3f6fb; }
+    body { margin: 0; }
+    main { max-width: 48rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .75rem; }
+    h2 { font-size: 1.3rem; margin: 0 0 .8rem; }
+    header { margin-bottom: 1.5rem; }
+    section { background: #fff; border: 1px solid #dce3ef; border-radius: .75rem; margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); }
+    p, ul, ol, dl { margin: .6rem 0; }
+    li + li, dd + dt { margin-top: .45rem; }
+    pre { background: #eef2f9; border-radius: .45rem; padding: .8rem; overflow: auto; }
+    a { color: #184b9f; overflow-wrap: anywhere; }
+    strong, dt { font-weight: 650; }
+    dd { margin-left: 0; }
+    button { font: inherit; font-weight: 650; cursor: pointer; border: 1px solid #204280; padding: .42rem .8rem; border-radius: .4rem; color: #fff; background: #204280; }
+    button:disabled { cursor: default; opacity: .55; }
+    textarea { display: block; box-sizing: border-box; width: 100%; margin: .35rem 0; padding: .5rem; font: .95rem/1.45 monospace; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .token { margin-top: .65rem; }
+    [hidden] { display: none; }
+    @media print {
+      :root { background: #fff; color: #000; }
+      main { max-width: none; padding: 0; }
+      section { border: 0; border-top: 1px solid #aaa; padding: .6rem 0; }
+      .generator { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Install M44 ImageHost on IONOS</h1>
+    <p>Use your browser and the IONOS hosting control panel. Start with a Linux Web Hosting contract, a domain or subdomain assigned to it, and access to its files, PHP settings, and databases.</p>
+  </header>
+
+  <section aria-labelledby="files">
+    <h2 id="files">1. Upload the application folders</h2>
+    <ol>
+      <li>Extract the Shared Hosting ZIP on your computer. Keep this guide open locally.</li>
+      <li>In IONOS, open <strong>Hosting → Use Webspace</strong>. Create an <code>imagehost</code> directory in a location outside any existing website’s document root. Upload the extracted <code>public</code> and <code>private</code> folders into it. If the file manager takes individual files, create the same folders and subfolders from the ZIP and upload the files to their matching locations.</li>
+      <li>Check that <code>public/.htaccess</code> arrived with the files. Some file managers hide dotfiles.</li>
+    </ol>
+    <pre>imagehost/
+  public/       ← domain target
+    .htaccess
+    index.php
+    assets/
+  private/      ← readable and writable by PHP, outside all web roots
+    core.php
+    schema.sql</pre>
+    <p><a href="https://www.ionos.com/help/hosting/managing-webspace-with-webspace-explorer/what-is-the-webspace-explorer/">IONOS Webspace Explorer</a></p>
+  </section>
+
+  <section aria-labelledby="domain">
+    <h2 id="domain">2. Connect the domain and enable HTTPS</h2>
+    <ol>
+      <li>In <strong>Domains &amp; SSL</strong>, connect the intended domain or subdomain to <code>imagehost/public</code>. Check the domain’s <strong>Target</strong> before continuing. Only <code>public</code> should be served over the web.</li>
+      <li>Under <strong>Hosting → PHP → Manage</strong>, select PHP 8.4 or later for that domain.</li>
+      <li>Assign an SSL certificate to the hostname and confirm the site opens over <code>https://</code> before entering credentials. If you use an external DNS provider, follow IONOS’s instructions for pointing that hostname at your hosting contract.</li>
+    </ol>
+    <p><a href="https://www.ionos.com/help/domains/connecting-a-domain-to-your-webspace/connecting-a-domain-to-a-webspace-directory/">IONOS domain target</a> ·
+      <a href="https://www.ionos.com/help/index.php?id=2912">PHP version</a> ·
+      <a href="https://www.ionos.com/help/index.php?L=3&amp;id=2721">SSL certificates</a></p>
+  </section>
+
+  <section aria-labelledby="database">
+    <h2 id="database">3. Create a dedicated database</h2>
+    <p>Open <strong>Hosting → Databases → Manage</strong> and create a database for ImageHost. Use <strong>Display Details</strong> on the database’s gear menu and keep its hostname, database name, username, and port handy. Keep the password you set when creating it. The database user needs permission to create, read, and write the application tables.</p>
+    <p>Use the hostname from IONOS. Database credentials are entered only in your HTTPS ImageHost wizard.</p>
+    <p><a href="https://www.ionos.com/help/hosting/using-mysql-databases-for-web-projects/displaying-mysql-and-mariadb-database-details-in-your-ionos-account/">IONOS database details</a></p>
+  </section>
+
+  <section aria-labelledby="setup-token">
+    <h2 id="setup-token">4. Generate and upload a setup token</h2>
+    <p>Save the token file and upload it into <code>imagehost/private</code> as <code>setup-token.txt</code>. Keep this page open so you can copy the same token into the wizard. The generator runs in this browser without sending or storing the token online.</p>
+    <div class="generator">
+      <div class="actions">
+        <button id="generate" type="button">Generate setup token</button>
+        <button id="download" type="button" disabled>Download setup-token.txt</button>
+      </div>
+      <div class="token" id="token-panel" hidden>
+        <label for="token">Setup token to paste into ImageHost</label>
+        <textarea id="token" rows="2" readonly spellcheck="false" autocomplete="off"></textarea>
+      </div>
+    </div>
+    <p id="token-status" role="status"></p>
+    <p>If the generator is unavailable, create a random token of at least 32 characters in a password manager and save it as plain text in a file named <code>setup-token.txt</code>.</p>
+  </section>
+
+  <section aria-labelledby="wizard">
+    <h2 id="wizard">5. Run the ImageHost wizard</h2>
+    <ol>
+      <li>Open <code>https://your-domain.example/setup</code>. Review the hosting checks, correct any failures, and select <strong>Check again</strong>.</li>
+      <li>Paste the setup token and continue. In the next step, enter the database details and select <strong>Test database and continue</strong>.</li>
+      <li>Set your application identity, create an administrator, and configure your URLs and upload limits. Check the review screen and complete setup.</li>
+      <li>Sign in, upload a sample image, and check an image you share in a signed-out browser window. Then delete <code>setup-token.txt</code> from the server and your computer.</li>
+    </ol>
+    <p>Back up both the database and the <code>private</code> directory. Keep backups outside the website and protect them as you would your credentials.</p>
+  </section>
+
+  <section aria-labelledby="troubleshooting">
+    <h2 id="troubleshooting">If setup stops</h2>
+    <dl>
+      <dt>The domain lists files or <code>/setup</code> returns 404</dt>
+      <dd>Check the domain target and look for <code>.htaccess</code> in the uploaded <code>public</code> folder.</dd>
+      <dt>ImageHost reports a missing or unwritable private directory</dt>
+      <dd>Confirm the sibling <code>private</code> directory was uploaded outside all web roots and PHP can access it. Ask your host about directory restrictions if needed.</dd>
+      <dt>The setup token is rejected</dt>
+      <dd>Check the filename and upload location. If you generated a new token, replace the server file before pasting it into the wizard.</dd>
+      <dt>The database check fails</dt>
+      <dd>Compare the hostname, port, database name, user, and password with IONOS. A database with an existing ImageHost installation requires the upgrade process described in <code>docs/shared-hosting.md</code>.</dd>
+    </dl>
+  </section>
+</main>
+<script>
+  const generateButton = document.getElementById("generate");
+  const downloadButton = document.getElementById("download");
+  const tokenPanel = document.getElementById("token-panel");
+  const tokenField = document.getElementById("token");
+  const status = document.getElementById("token-status");
+
+  generateButton.addEventListener("click", () => {
+    if (!globalThis.crypto?.getRandomValues) {
+      status.textContent = "This browser cannot generate a secure token. Use a password manager to generate it.";
+      return;
+    }
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    tokenField.value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    tokenPanel.hidden = false;
+    downloadButton.disabled = false;
+    status.textContent = "Token generated. Download the file before continuing.";
+  });
+  tokenField.addEventListener("focus", () => tokenField.select());
+
+  downloadButton.addEventListener("click", () => {
+    const file = new Blob([tokenField.value + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "setup-token.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+</script>
+</body>
+</html>

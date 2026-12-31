@@ -2,11 +2,13 @@
 
 ## Install on Apache
 
+Open `START-HERE.html` from the extracted Shared Hosting ZIP for the offline, no-SSH IONOS walkthrough. The guide generates a setup token on your computer and lets you download the token file for upload through the hosting control panel.
+
 1. Create a dedicated MariaDB or MySQL database and user with permissions to create the installation tables and read and write their contents.
 2. Extract the Shared Hosting ZIP from GitHub Releases. Point the site's document root to the extracted `public` directory. Keep the extracted `private` directory outside every web document root. PHP must be able to read its code and write configuration and media there. For a subdirectory installation, serve only the contents of `public` under that subdirectory and set `M44_PRIVATE_DIR` in the host's Apache environment to the absolute, non-public private directory. Apache must honor the included rewrite rules.
 3. Generate a cryptographically random setup token of at least 32 characters and place it in `private/setup-token.txt`. Restrict the file to the application user. For example, `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` generates a suitable value.
 4. Open the final HTTPS URL. The wizard checks the runtime, Apache rewriting, GD codecs, database driver, private storage permissions, and HTTPS before accepting the token.
-5. Enter your application identity, administrator credentials, URLs, storage limits, and database connection details. Test the database when prompted and complete the installation. The configuration is written to the private directory, and the database's installation record locks setup. Delete the setup token file after verifying login.
+5. After verifying the setup token, enter the database connection details and test the database. Then enter your application identity, administrator credentials, URLs, and storage limits. Complete the installation from the review screen. The configuration is written to the private directory, and the database's installation record locks setup. Delete the setup token file after verifying login.
 
 The shared edition requires PHP 8.4 or newer, PDO MySQL, GD with PNG/JPEG/WebP, DOM, and Fileinfo. Standard raster branding works with GD. SVG branding additionally requires Imagick. ICO files need a PNG frame in this edition. The PHP edition is tested locally with MariaDB 11.8. Validate other MySQL versions on a staging database before upgrading or deploying. Production uses HTTPS and secure cookies by default.
 

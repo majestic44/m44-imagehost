@@ -114,7 +114,15 @@ try {
     if ($path==='/api/setup/database' && $method==='POST') {
         bootstrapGuard();
         if (!preflight()['ready']) reject(422,'Resolve the installation preflight checks.');
-        try { connection(jsonBody())->query('SELECT 1'); } catch (PDOException) { reject(422,'Database connection failed. Check the connection details.'); }
+        try {
+            $candidate=connection(jsonBody());
+            $table=$candidate->query("SHOW TABLES LIKE 'installation'")->fetchColumn();
+            if ($table && $candidate->query('SELECT 1 FROM installation WHERE id=1')->fetchColumn()) {
+                reject(409,'This database already contains an ImageHost installation. Choose a different database for a new install.');
+            }
+        } catch (PDOException) {
+            reject(422,'The database check failed. Confirm the hostname, port, database name, and credentials in your hosting control panel.');
+        }
         respond(null,204);
     }
     if ($path==='/api/setup' && $method==='POST') {
@@ -136,7 +144,11 @@ try {
             try { $db=connection($details); }
             catch (PDOException) { reject(422,'Database connection failed.'); }
             $statements=explode(';',file_get_contents($private.'/schema.sql'));
-            foreach ($statements as $statement) if (trim($statement)!=='') $db->exec($statement);
+            try {
+                foreach ($statements as $statement) if (trim($statement)!=='') $db->exec($statement);
+            } catch (PDOException) {
+                reject(422,'ImageHost could not create its database tables. Check that the database user can create tables in this database.');
+            }
             if (installation()) reject(409,'This database already contains an installation.');
             savePrivate($private.'/database.json',json_encode($details,JSON_THROW_ON_ERROR));
             atomic(function() use($settings,$files,$address,$password,$upload,$storage) {

@@ -10,6 +10,6 @@ An externally reachable dashboard should use HTTPS and secure session cookies. U
 
 ## Shared hosting
 
-Extract the shared hosting distribution. Point Apache at the `public` directory and keep the `private` directory outside every document root. Generate and place a setup token in `private/setup-token.txt`. Create a dedicated MariaDB or MySQL database and obtain its connection details. Navigate to the site over HTTPS, review the preflight results, and complete the wizard.
+Extract the shared hosting distribution and open `START-HERE.html` on your computer. The offline IONOS guide walks through uploading files, connecting the domain, and downloading a setup token. Point Apache at the `public` directory and keep the `private` directory outside every document root. Create a dedicated MariaDB or MySQL database and obtain its connection details. Open the site's `/setup` page over HTTPS. The wizard checks hosting and database access before collecting the application details.
 
 The release package includes full backup, recovery, and provider setup instructions in `docs/`.

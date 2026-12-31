@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Add an offline IONOS setup guide to the Shared Hosting ZIP. Operators can generate and download a private setup token without a shell.
+- Check hosting requirements and the MariaDB or MySQL connection before collecting branding and administrator details.
+- Explain how to retry hosting checks and distinguish a database connection failure from a database already used by ImageHost.
+
 ## 1.1.0
 
 - Add optional Discord registration and sign-in for Docker and Apache/PHP. Self-hosted installations start with Discord disabled and retain email and password sign-in.
