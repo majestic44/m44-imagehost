@@ -1,0 +1,17 @@
+node_modules/
+dist/
+data/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+backups/
+.secrets/
+releases/
+output/
+/M44-Graphite-Theme.zip
+/M44-Theme-Source.zip
+shared-hosting/private/database.json
+shared-hosting/private/setup-token.txt
+shared-hosting/private/objects/

@@ -1,0 +1,15 @@
+services:
+  imagehost:
+    build: .
+    ports:
+      - "${IMAGEHOST_BIND:-127.0.0.1}:${IMAGEHOST_PORT:-8080}:8080"
+    environment:
+      IMAGEHOST_SETUP_TOKEN: ${IMAGEHOST_SETUP_TOKEN:-}
+      IMAGEHOST_SECURE_COOKIES: ${IMAGEHOST_SECURE_COOKIES:-true}
+      IMAGEHOST_BASE_PATH: ${IMAGEHOST_BASE_PATH:-}
+      IMAGEHOST_PRIVATE_INSTANCE: ${IMAGEHOST_PRIVATE_INSTANCE:-false}
+    volumes:
+      - imagehost-data:/data
+    restart: unless-stopped
+volumes:
+  imagehost-data:

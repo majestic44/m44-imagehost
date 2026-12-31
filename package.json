@@ -1,0 +1,36 @@
+{
+  "name": "m44-imagehost",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "vite build && node scripts/notices.js",
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "playwright test",
+    "recover-admin": "node server/recover.js",
+    "release": "node scripts/release.js"
+  },
+  "dependencies": {
+    "decode-ico": "^0.4.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.1",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.475.0",
+    "multer": "^2.1.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "saxes": "^6.0.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.0",
+    "@vitejs/plugin-react": "^5.1.4",
+    "vite": "^7.3.1"
+  }
+}
