@@ -12,6 +12,7 @@ import { createAuth, digest, emailSchema, hashPassword, passwordMatches, passwor
 import { filesystemStorage, objectId, validateImage } from "./assets.js";
 import { installation, openStore, transaction } from "./store.js";
 import { audit, createAccount, getSetting, installAccountRoutes, setSetting } from "./accounts.js";
+import { installDiscord } from "./discord.js";
 import { imageCanManage, imageCanRead, imageCanShare, installWorkspaceRoutes, orgRole, sharedImageRows, uuid } from "./workspaces.js";
 
 const mb = 1024 ** 2;
@@ -62,6 +63,7 @@ export function createApp({
   privateInstance = process.env.IMAGEHOST_PRIVATE_INSTANCE === "true",
   basePath = process.env.IMAGEHOST_BASE_PATH || "",
   dist = resolve("dist"),
+  discordFetch,
 } = {}) {
   if (setupToken && setupToken.length < 32) throw new Error("Use a randomly generated setup token of at least 32 characters.");
   if (basePath && !/^(\/[\w-]+)+$/.test(basePath)) throw new Error("Use a base path such as /imagehost, without a trailing slash.");
@@ -166,6 +168,8 @@ export function createApp({
     res.status(201).json({ user });
   });
   installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, collectObject });
+  installDiscord(app, { db, auth, json, input, requestError, limitRequests, publicOptions, basePath, secureCookies,
+    applicationUrl: () => publicBranding(installation(db)).appUrl, exchange: discordFetch });
 
   app.get("/api/admin/branding", requireAdmin, (_req, res) => {
     const row = installation(db);

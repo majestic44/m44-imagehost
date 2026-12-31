@@ -64,6 +64,7 @@ Open **Administration → Application Settings → Branding**. Changes are visib
 - Logo uploads are limited to 2 MiB and 2048 pixels on either axis. Favicons are limited to 1 MiB and 512 pixels. Social images are limited to 4 MiB and 2048 pixels.
 - The optional footer credit can be hidden. The public **Software Notices** page and its plain-text download are available from the footer independently of that setting.
 - **Administration → Security → GitHub repository URL** adds a public link in the landing page navigation and self-hosting section. Use the HTTPS URL of the repository visitors should open. An empty setting hides both links.
+- **Administration → Security → Discord sign-in** lets operators enable Discord as an additional sign-in and registration method. It starts disabled. See [Discord setup](docs/discord-sign-in.md) for the application ID, callback, and tunnel configuration.
 - `GET /api/config` returns only the public identity fields. The backend checks administrator access for every branding write.
 
 The Base44 editor contains the same branding design under **Administration → Application Settings → Branding**. It previews draft values and both orientations. The local release provides the persistent save and bootstrap workflows.

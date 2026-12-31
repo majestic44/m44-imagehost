@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, route } from "../api.js";
 import { useBranding } from "../branding/BrandingProvider.jsx";
+import { DiscordAccount } from "./Discord.jsx";
 import { displayBytes, externalLink, Field, imageForm, Link, localDate, Status, useMutation, useResource } from "./common.jsx";
 
 const readForm = (event) => {
@@ -90,6 +91,7 @@ export function ProfilePage({ settings }) {
       <Field label="Current password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={256} />
       <button className={primary} disabled={mutation.busy}>Update credentials and sign out</button>
     </form>
+    <DiscordAccount />
     <section className="ih-card ih-form-card"><h2>Active sessions</h2>
       <Status error={sessions.error} />
       {sessions.value?.map((session) => <div className="ih-inline" key={session.id}>

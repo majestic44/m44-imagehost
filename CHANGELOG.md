@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add optional Discord registration and sign-in for Docker and Apache/PHP. Self-hosted installations start with Discord disabled and retain email and password sign-in.
+- Let existing members connect or disconnect Discord from Account Settings using their ImageHost password. New accounts require a verified Discord email and follow the installation's public registration policy.
+- Add an outbound network overlay for Discord on isolated Cloudflare Tunnel deployments. It publishes no host ports.
+
 ## 1.0.0
 
 - Canonical PNG, JPEG, and WebP links with legacy aliases and explicit private, unlisted, and public delivery.

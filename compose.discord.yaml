@@ -1,0 +1,7 @@
+services:
+  imagehost:
+    networks:
+      discord-egress:
+        gw_priority: 1
+networks:
+  discord-egress:

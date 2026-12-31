@@ -50,11 +50,11 @@ const docs = await collect(["LICENSE","README.md","CHANGELOG.md","docs"]);
 const frontend = await collect(["dist"],(path) => "public/"+path.slice(5));
 const shared = await collect([
   "shared-hosting/public/.htaccess","shared-hosting/public/index.php",
-  ...["accounts.php","core.php","library.php","media.php","recover.php","schema.sql","workspaces.php"].map((path) => "shared-hosting/private/"+path),
+  ...["accounts.php","core.php","discord.php","library.php","media.php","recover.php","schema.sql","workspaces.php"].map((path) => "shared-hosting/private/"+path),
 ],(path) => path.slice("shared-hosting/".length));
 await archive("docker",prefix+"-Docker.zip",{
   ...docs,
-  ...await collect(["Dockerfile","compose.yaml","compose.cloudflare.yaml",".env.example",".dockerignore","package.json","package-lock.json",
+  ...await collect(["Dockerfile","compose.yaml","compose.cloudflare.yaml","compose.discord.yaml",".env.example",".dockerignore","package.json","package-lock.json",
     "index.html","vite.config.js","server","src","public","deploy","scripts/notices.js","scripts/prune-development.js"]),
   "software-notices.txt": frontend["public/software-notices.txt"],
 });

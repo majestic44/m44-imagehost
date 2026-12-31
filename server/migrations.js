@@ -88,4 +88,14 @@ export const migrations = [
       PRIMARY KEY(collection_id,org_id)
     );
   `)],
+  [4, (db) => db.exec(`
+    CREATE TABLE discord_accounts (
+      discord_id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE TABLE discord_attempts (
+      state TEXT PRIMARY KEY, browser TEXT NOT NULL, verifier TEXT NOT NULL, configuration TEXT NOT NULL,
+      session_id TEXT, expires INTEGER NOT NULL
+    );
+    CREATE INDEX discord_attempts_expiry ON discord_attempts(expires);
+  `)],
 ];

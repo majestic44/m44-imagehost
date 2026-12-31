@@ -19,7 +19,9 @@ const token=randomBytes(32).toString("hex");
 let network=false;
 let browser;
 try {
-  const files=unzipSync(await readFile(process.argv[2] || "releases/shared-hosting/M44-ImageHost-v1.0.0-Shared-Hosting.zip"));
+  const {version}=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+  const archive=process.argv[2] || `releases/shared-hosting/M44-ImageHost-v${version}-Shared-Hosting.zip`;
+  const files=unzipSync(await readFile(archive));
   for (const [name,data] of Object.entries(files)) {
     if (!/^(?:public|private)\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(name) ||
         name.split("/").some((component)=>component===".." || component===".")) continue;
@@ -93,12 +95,25 @@ try {
   assert.match(await notices.text(),/<title>Software Notices/);
   const entries=await (await fetch(base+"/software-notices.json")).json();
   assert.ok(entries.some(({name,text})=>name==="lucide-react" && text.includes("ISC License")));
+  assert.deepEqual(await (await fetch(base+"/api/auth/discord")).json(),{enabled:false});
+  assert.equal((await fetch(base+"/api/admin/discord")).status,401);
+  assert.equal((await fetch(base+"/auth/discord/start",{redirect:"manual"})).headers.get("location"),
+    "/imagehost/login?discord=unavailable");
   const newPassword="shared CLI recovery check";
   execFileSync("docker",["exec","-i","-u","www-data",web,"php","/var/www/private/recover.php","admin@example.test"],
     {input:newPassword+"\n",encoding:"utf8",stdio:["pipe","pipe","pipe"]});
   const restored=await fetch(base+"/api/session",{method:"POST",headers:{"Content-Type":"application/json","X-ImageHost-Request":"1"},
     body:JSON.stringify({email:"admin@example.test",password:newPassword})});
   assert.equal(restored.status,200);
+  const adminCookie=restored.headers.get("set-cookie").split(";",1)[0];
+  const discordAdmin=await fetch(base+"/api/admin/discord",{headers:{Cookie:adminCookie}});
+  assert.deepEqual(await discordAdmin.json(),{enabled:false,clientId:"",callback:"",available:false});
+  const options={method:"PUT",headers:{Cookie:adminCookie,"Content-Type":"application/json","X-ImageHost-Request":"1"}};
+  const clientId="141717950001234567";
+  assert.equal((await fetch(base+"/api/admin/discord",{...options,body:JSON.stringify({enabled:true,clientId})})).status,422);
+  assert.equal((await fetch(base+"/api/admin/discord",{...options,body:JSON.stringify({enabled:false,clientId})})).status,200);
+  const discordAccount=await fetch(base+"/api/account/discord",{headers:{Cookie:adminCookie}});
+  assert.deepEqual(await discordAccount.json(),{enabled:false,linked:false});
   console.log("Apache and MariaDB release contract passed for a prefixed installation.");
 } finally {
   if(browser) await browser.close();

@@ -75,8 +75,11 @@ test("branded landing and demo work under a base path and never write to the rea
     await other.goto(base+"/");
     await expect(other.getByRole("link",{name:"GitHub",exact:true})).toHaveAttribute("href",repositoryUrl);
     await expect(other.getByRole("link",{name:"GitHub repository",exact:true})).toHaveAttribute("href",repositoryUrl);
+    const discordStatus=other.waitForResponse(response=>new URL(response.url()).pathname==="/host/api/auth/discord");
     await other.getByRole("link",{name:"Register",exact:true}).click();
     await expect(other).toHaveURL(base+"/register");
+    expect(await (await discordStatus).json()).toEqual({enabled:false});
+    await expect(other.getByRole("link",{name:"Continue with Discord"})).toHaveCount(0);
     await other.getByLabel("Email",{exact:true}).fill("new-member@example.test");
     await other.getByLabel("Password",{exact:true}).fill("test member passphrase");
     await other.getByRole("button",{name:"Create account",exact:true}).click();

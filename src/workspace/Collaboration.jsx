@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, route } from "../api.js";
 import Library, { ImageCards, Sharing } from "./Library.jsx";
+import { DiscordSettings } from "./Discord.jsx";
 import { displayBytes, Field, imageForm, Link, localDate, Status, useMutation, useResource } from "./common.jsx";
 
 const params = new URLSearchParams(window.location.search);
@@ -224,6 +225,7 @@ export function SecuritySettings() {
       </Field>
       <button className={primary} disabled={mutation.busy}>Save access settings</button>
     </form>}
+    <DiscordSettings />
     <details className="ih-card ih-form-card ih-user-card"><summary>Recent security activity</summary>
       {audit.value?.map((event) => <p key={event.id}>{localDate(event.created)} · {event.action}
         {event.actor ? ` · ${event.actor}` : ""}{event.subject && event.subject !== event.actor ? ` → ${event.subject}` : ""}</p>)}

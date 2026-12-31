@@ -16,6 +16,7 @@ if (!$private || !$root || $private===$root || str_starts_with($private,$root.DI
 require $private.'/core.php';
 require $private.'/media.php';
 require $private.'/accounts.php';
+require $private.'/discord.php';
 require $private.'/library.php';
 require $private.'/workspaces.php';
 
@@ -174,6 +175,7 @@ try {
         objectResponse($match[1],$asset['mime'],'public, max-age=31536000, immutable');
     }
     if ($path==='/favicon.ico' && $method==='GET') redirectTo(icon(brand($installed)));
+    discordRoutes($path,$method);
     accountRoutes($path,$method);
     libraryRoutes($path,$method);
     workspaceRoutes($path,$method);

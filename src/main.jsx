@@ -17,6 +17,7 @@ import Library from "./workspace/Library.jsx";
 import { ActivateAccount, AdminUsers, ProfilePage } from "./workspace/Accounts.jsx";
 import { AdminOverview, Collections, Organizations, SecuritySettings, Shared } from "./workspace/Collaboration.jsx";
 import { Demo, Galleries, Landing, SoftwareNotices } from "./workspace/Public.jsx";
+import { DiscordSignIn } from "./workspace/Discord.jsx";
 import { Link, useResource } from "./workspace/common.jsx";
 
 const path = window.location.pathname.slice(basePath.length) || "/";
@@ -70,6 +71,7 @@ function AuthPage({ register }) {
         {error && <p className="ih-error" role="alert">{error}</p>}
         <button className="ih-button ih-primary" disabled={busy}>{register ? "Create account" : "Sign in"}</button>
       </form>
+      <DiscordSignIn />
       {document.documentElement.dataset.ihRegistration !== "closed" &&
         <Link to={register ? "/login" : "/register"}>{register ? "Already have an account? Sign in" : "Create an account"}</Link>}
     </main>
