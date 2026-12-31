@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Publish self-hosted-only Docker and Shared Hosting packages. The packages exclude the hosted storefront, interactive demo, and demo assets.
+- Continue to include organizations, collections, member invitations, sharing, and both studios.
+
 ## 1.3.0
 
 - Self-hosted installs open at sign-in after setup and send signed-in members to the workspace. The public landing page and interactive demo are available in hosted mode.

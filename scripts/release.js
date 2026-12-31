@@ -64,10 +64,6 @@ await archive("shared-hosting",prefix+"-Shared-Hosting.zip",{
   "private/branding-defaults.json":Buffer.from(JSON.stringify(defaults)),
   "private/pages.json":Buffer.from(JSON.stringify(pages)),
 });
-await archive("demo",prefix+"-Demo-Assets.zip",{
-  ...await collect(["LICENSE","public/demo-assets","docs/demo.md"],(path) => path.replace(/^public\//,"")),
-  "software-notices.txt":frontend["public/software-notices.txt"],
-});
 await mkdir(resolve(output,"checksums"),{recursive:true});
 await writeFile(resolve(output,"checksums",prefix+"-SHA256SUMS.txt"),checksum.join("\n")+"\n");
 console.log(checksum.join("\n"));

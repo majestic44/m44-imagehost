@@ -1,10 +1,10 @@
 # M44 ImageHost
 
-[Docker upgrades and operations](docs/operations.md) · [Shared hosting and IONOS](docs/shared-hosting.md) · [API contracts](docs/api.md) · [Interactive demo](docs/demo.md)
+[Docker upgrades and operations](docs/operations.md) · [Shared hosting and IONOS](docs/shared-hosting.md) · [API contracts](docs/api.md)
 
 Self-hosted ImageHost with per-installation application branding. The server serves the built frontend, stores settings and accounts in SQLite, and saves image bytes to the configured persistent filesystem volume. The self-hosted application uses no Base44, M44, or Astro Engineers APIs.
 
-Download the Docker or Apache/PHP distribution, demo assets, and SHA-256 checksums from [GitHub Releases](https://github.com/majestic44/m44-imagehost/releases).
+Download the Docker or Apache/PHP distribution and SHA-256 checksums from [GitHub Releases](https://github.com/majestic44/m44-imagehost/releases).
 
 Self-hosted installs open at ImageHost sign-in after setup. The workspace includes the Image Library, both studios, organizations, collections, and sharing. Direct image links work independently of the dashboard. Public registration and galleries start off and can be enabled under **Administration → Security**.
 
@@ -65,7 +65,6 @@ Open **Administration → Application Settings → Branding**. Changes are visib
 - Logo and social image inputs accept PNG, JPEG, WebP, and SVG. Favicons also accept ICO. SVG supports a restricted set of basic shapes, paths, inline colors, and numeric geometry. The server rasterizes allowed SVG and ICO to PNG. File extensions and browser MIME declarations do not determine the accepted type.
 - Logo uploads are limited to 2 MiB and 2048 pixels on either axis. Favicons are limited to 1 MiB and 512 pixels. Social images are limited to 4 MiB and 2048 pixels.
 - The optional footer credit can be hidden. The public **Software Notices** page and its plain-text download are available from the footer independently of that setting.
-- To run a public product site with the landing page and demo, set `IMAGEHOST_MODE=hosted` in the deployment environment and enable those pages under **Administration → Security**. Hosted mode also supports a GitHub repository link on the landing page. Existing saved public-access settings are retained when switching modes.
 - **Administration → Security → Discord sign-in** lets operators enable Discord as an additional sign-in and registration method. It starts disabled. See [Discord setup](docs/discord-sign-in.md) for the application ID, callback, and tunnel configuration.
 - `GET /api/config` returns only the public identity fields. The backend checks administrator access for every branding write.
 

@@ -30,7 +30,7 @@ export function setSetting(db, key, value) {
   db.prepare("INSERT INTO site_settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
 }
 
-export function installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, hostedMode, collectObject }) {
+export function installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, collectObject }) {
   const admin = (id) => db.prepare(`SELECT ${accountFields} FROM users WHERE id = ?`).get(id);
   const current = (id) => db.prepare("SELECT id,email,password FROM users WHERE id = ? AND status = 'active'").get(id);
   const revoke = (id) => db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
@@ -234,12 +234,12 @@ export function installAccountRoutes(app, { db, json, limitRequests, input, requ
   });
 
   const settings = z.strictObject({
-    registration: z.boolean(), landing: z.boolean(), demo: z.boolean(), galleries: z.boolean(),
+    registration: z.boolean(), landing: z.boolean().optional(), demo: z.boolean().optional(), galleries: z.boolean(),
     defaultVisibility: z.enum(["private","unlisted","public"]), repositoryUrl: z.string().max(512).refine((value) => {
       if (!value) return true;
       try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; }
       catch { return false; }
-    }),
+    }).optional(),
   });
   app.get("/api/site", (_req, res) => res.json(publicOptions()));
   app.get("/api/admin/site", requireAdmin, (_req, res) => res.json(publicOptions()));
@@ -254,7 +254,7 @@ export function installAccountRoutes(app, { db, json, limitRequests, input, requ
     const next = input(settings, req.body);
     transaction(db, () => {
       const { registration, galleries, defaultVisibility } = next;
-      const saved = hostedMode ? next : {
+      const saved = {
         ...JSON.parse(getSetting(db, "public_options", "{}")), registration, galleries, defaultVisibility,
       };
       setSetting(db, "public_options", JSON.stringify(saved));

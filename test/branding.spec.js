@@ -9,7 +9,7 @@ import { createApp } from "../server/app.js";
 test("the wizard and editor support portrait and landscape branding without a rebuild", async ({ page }) => {
   const directory = await mkdtemp(join(tmpdir(), "imagehost-ui-"));
   const setupToken = randomBytes(32).toString("hex");
-  const service = createApp({ directory, setupToken, secureCookies: false, privateInstance: true });
+  const service = createApp({ directory, setupToken, secureCookies: false });
   const server = service.app.listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}`;

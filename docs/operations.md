@@ -35,7 +35,7 @@ Existing session tokens remain usable while valid and active. SQLite and MariaDB
 
 ## Release building
 
-Run `npm ci` followed by `npm run release` on a Node.js 24 or later build machine. It compiles the frontend once, assembles allowlisted Docker and Shared Hosting packages, packages the demo assets, and writes SHA-256 digests. The PHP distribution requires no Node.js on the host. Every package includes the MIT license and dependency notices.
+Run `npm ci` followed by `npm run release` on a Node.js 24 or later build machine. It compiles the frontend once, assembles allowlisted Docker and Shared Hosting packages, and writes SHA-256 digests. The PHP distribution requires no Node.js on the host. Every package includes the MIT license and dependency notices.
 
 Use `npm run release -- releases/preview` to build packages for testing in a separate directory.
 

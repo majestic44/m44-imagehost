@@ -22,7 +22,6 @@ export const pages = Object.freeze({
   "/register": "Create account",
   "/setup": "Set up your installation",
   "/activate": "Set account password",
-  "/demo": "Interactive Demo",
   "/gallery": "Public Gallery",
   "/software-notices": "Software Notices",
 });

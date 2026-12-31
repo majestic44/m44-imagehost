@@ -60,8 +60,6 @@ export function createApp({
     ? readFileSync(process.env.IMAGEHOST_SETUP_TOKEN_FILE, "utf8").trim()
     : process.env.IMAGEHOST_SETUP_TOKEN,
   secureCookies = process.env.IMAGEHOST_SECURE_COOKIES !== "false",
-  privateInstance = process.env.IMAGEHOST_PRIVATE_INSTANCE === "true",
-  hostedMode = process.env.IMAGEHOST_MODE === "hosted",
   basePath = process.env.IMAGEHOST_BASE_PATH || "",
   dist = resolve("dist"),
   discordFetch,
@@ -73,10 +71,9 @@ export function createApp({
   const storage = filesystemStorage(join(directory, "objects"));
   const auth = createAuth(db, secureCookies, basePath || "/");
   const publicOptions = () => ({
-    registration: hostedMode && !privateInstance, landing: !privateInstance, demo: !privateInstance,
-    galleries: hostedMode && !privateInstance, defaultVisibility: "private", repositoryUrl: "",
+    registration: false, galleries: false, defaultVisibility: "private",
     ...JSON.parse(getSetting(db, "public_options", "{}")),
-    ...(!hostedMode && { landing: false, demo: false, repositoryUrl: "" }),
+    landing: false, demo: false, repositoryUrl: "",
   });
   const app = express();
   app.disable("x-powered-by");
@@ -169,7 +166,7 @@ export function createApp({
     auth.signIn(req, res, user);
     res.status(201).json({ user });
   });
-  installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, hostedMode, collectObject });
+  installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, collectObject });
   installDiscord(app, { db, auth, json, input, requestError, limitRequests, publicOptions, basePath, secureCookies,
     applicationUrl: () => publicBranding(installation(db)).appUrl, exchange: discordFetch });
 
@@ -418,12 +415,12 @@ export function createApp({
     if (!installed && req.path !== "/setup" && req.path !== "/software-notices") return go("/setup");
     if (installed && req.path === "/setup") return go("/login");
     const site = publicOptions();
-    if (req.path === "/" && (req.user || !site.landing)) return go(req.user ? "/dashboard" : "/login");
+    if (req.path === "/") return go(req.user ? "/dashboard" : "/login");
     if (req.path === "/register" && !site.registration) return go("/login");
-    if ((req.path === "/demo" && !site.demo) || (["/gallery","/galleries"].includes(req.path) && !site.galleries)) {
+    if (["/gallery","/galleries"].includes(req.path) && !site.galleries) {
       return res.sendStatus(404);
     }
-    const guestPages = ["/", "/login", "/register", "/setup", "/activate", "/demo", "/gallery", "/galleries", "/software-notices"];
+    const guestPages = ["/login", "/register", "/setup", "/activate", "/gallery", "/galleries", "/software-notices"];
     if (!req.user && Object.hasOwn(pages, req.path) && !guestPages.includes(req.path)) {
       return go("/login");
     }
@@ -431,7 +428,7 @@ export function createApp({
     const page = Object.hasOwn(pages, req.path) ? pages[req.path] : "Page not found";
     const html = readFileSync(join(dist, "index.html"), "utf8");
     return res.status(Object.hasOwn(pages, req.path) ? 200 : 404)
-      .type("html").send(brandedDocument(html, publicBranding(installed), page, !site.registration, basePath, !hostedMode));
+      .type("html").send(brandedDocument(html, publicBranding(installed), page, !site.registration, basePath));
   });
   app.use((error, _req, res, _next) => {
     if (error instanceof multer.MulterError) return res.status(422).json({ error: "The upload exceeded a file or form limit." });

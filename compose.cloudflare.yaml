@@ -3,7 +3,6 @@ services:
     ports: !reset []
     environment:
       IMAGEHOST_SECURE_COOKIES: "true"
-      IMAGEHOST_PRIVATE_INSTANCE: ${IMAGEHOST_PRIVATE_INSTANCE:-true}
     networks:
       - origin
     healthcheck:

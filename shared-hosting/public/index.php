@@ -60,16 +60,13 @@ function bootstrapGuard(): void {
     if (strlen($given)>512 || !hash_equals(hash('sha256',$token),hash('sha256',$given))) reject(401,'Enter the installation setup token.');
 }
 function installation(): ?array { return row('SELECT * FROM installation WHERE id=1'); }
-function hostedMode(): bool { return getenv('IMAGEHOST_MODE')==='hosted'; }
 function savedSiteOptions(): array {
     $settings=row("SELECT value FROM site_settings WHERE `key`='public_options'");
     return $settings ? json_decode($settings['value'],true,16,JSON_THROW_ON_ERROR) : [];
 }
 function siteOptions(): array {
-    $hosted=hostedMode();
-    $defaults=['registration'=>$hosted,'landing'=>$hosted,'demo'=>$hosted,'galleries'=>$hosted,
-        'defaultVisibility'=>'private','repositoryUrl'=>''];
-    $restricted=$hosted ? [] : ['landing'=>false,'demo'=>false,'repositoryUrl'=>''];
+    $defaults=['registration'=>false,'galleries'=>false,'defaultVisibility'=>'private'];
+    $restricted=['landing'=>false,'demo'=>false,'repositoryUrl'=>''];
     return $restricted + savedSiteOptions() + $defaults;
 }
 function limits(array $data): array {
@@ -94,8 +91,7 @@ function htmlPage(string $title,array $brand,bool $closed): never {
     $head.='<script type="application/json" id="imagehost-branding">'.json_encode($brand,JSON_HEX_TAG|JSON_UNESCAPED_SLASHES).'</script>';
     $html=preg_replace('/(src|href)="(?:\.)?\/assets\//u','$1="'.$escape($base).'/assets/',$html);
     $html=str_replace('<html lang="en">','<html lang="en" data-ih-edition="shared-hosting" data-ih-base="'.$escape($base).
-        '" data-ih-theme="'.$escape($brand['theme']).'"'.($closed?' data-ih-registration="closed"':'').
-        (hostedMode()?'':' data-ih-self-hosted=""').'>',$html);
+        '" data-ih-theme="'.$escape($brand['theme']).'"'.($closed?' data-ih-registration="closed"':'').'>',$html);
     header('Cache-Control: no-store');
     header('Content-Type: text/html; charset=UTF-8');
     echo str_replace('<!-- runtime-branding -->',$head,$html);
@@ -202,10 +198,10 @@ try {
     if (str_starts_with($path,'/api/') || str_starts_with($path,'/images/')) reject(404,'Endpoint not found.');
     if (!in_array($method,['HEAD','GET'],true)) reject(405,'Method not allowed.');
     if ($path==='/setup' || ($path==='/register' && !$site['registration'])) redirectTo('/login');
-    if ($path==='/' && ($viewer || !$site['landing'])) redirectTo($viewer ? '/dashboard' : '/login');
-    if (($path==='/demo' && !$site['demo']) || (in_array($path,['/gallery','/galleries'],true) && !$site['galleries'])) reject(404,'Page not found.');
+    if ($path==='/') redirectTo($viewer ? '/dashboard' : '/login');
+    if (in_array($path,['/gallery','/galleries'],true) && !$site['galleries']) reject(404,'Page not found.');
     if (array_key_exists($path,$pages) && !$viewer &&
-        !in_array($path,['/','/login','/register','/activate','/demo','/gallery','/galleries','/software-notices'],true)) redirectTo('/login');
+        !in_array($path,['/login','/register','/activate','/gallery','/galleries','/software-notices'],true)) redirectTo('/login');
     if (!array_key_exists($path,$pages)) http_response_code(404);
     htmlPage($pages[$path] ?? 'Page not found',brand($installed),!$site['registration']);
 } catch (HttpError $error) {

@@ -7,10 +7,10 @@ import { join } from "node:path";
 import { assetFields,defaults } from "../src/branding/identity.js";
 import { createApp } from "../server/app.js";
 
-test("branded landing and demo work under a base path and never write to the real library",async ({page,browser})=>{
+test("self-hosted sign-in, notices, and collaboration navigation work under a base path",async ({page,browser})=>{
   const directory=await mkdtemp(join(tmpdir(),"m44-release-browser-"));
   const token=randomBytes(32).toString("hex");
-  const service=createApp({directory,setupToken:token,secureCookies:false,basePath:"/host",hostedMode:true});
+  const service=createApp({directory,setupToken:token,secureCookies:false,basePath:"/host"});
   const listener=service.app.listen(0,"127.0.0.1");
   await once(listener,"listening");
   const base=`http://127.0.0.1:${listener.address().port}/host`;
@@ -24,13 +24,13 @@ test("branded landing and demo work under a base path and never write to the rea
     const setup=await page.request.post(base+"/api/setup",{multipart:{settings:form.get("settings")},
       headers:{"X-Setup-Token":token,"X-ImageHost-Request":"1"}});
     expect(setup.status()).toBe(201);
-    const requests=[];
-    page.on("request",(request)=>requests.push(new URL(request.url()).pathname));
     await page.setViewportSize({width:768,height:1024});
     await page.goto(base+"/");
-    await expect(page.getByRole("heading",{name:"Image hosting, simplified."})).toBeVisible();
+    await expect(page).toHaveURL(base+"/login");
+    await expect(page.getByRole("heading",{name:"Sign in"})).toBeVisible();
     await expect(page.getByText("Managed image workspace")).toBeVisible();
-    await expect(page.getByRole("link",{name:"GitHub",exact:true})).toHaveCount(0);
+    expect((await page.request.get(base+"/demo")).status()).toBe(404);
+    expect((await page.request.get(base+"/demo-assets/landscape.png")).status()).toBe(404);
     await page.getByRole("link",{name:"Software Notices",exact:true}).click();
     await expect(page).toHaveURL(base+"/software-notices");
     await expect(page.getByRole("heading",{name:"Software Notices"})).toBeVisible();
@@ -40,29 +40,12 @@ test("branded landing and demo work under a base path and never write to the rea
     const download = page.getByRole("link",{name:"Download plain text"});
     await expect(download).toHaveAttribute("href","/host/software-notices.txt");
     expect(await (await page.request.get(base+"/software-notices.txt")).text()).toContain("Third-party software notices");
-    await page.goto(base+"/");
-    await page.getByRole("link",{name:"Try the demo"}).click();
-    await expect(page).toHaveURL(base+"/demo");
-    await expect(page.getByRole("heading",{name:"Evening ridge.png"})).toBeVisible();
-    await page.getByRole("button",{name:"Open in Studio"}).first().click();
-    await expect(page.getByRole("img",{name:"Edited image preview"})).toBeVisible();
-    await page.getByRole("button",{name:"Save to library"}).click();
-    await expect(page.getByRole("link",{name:"Open hosted image"})).toBeVisible();
-    await page.getByRole("button",{name:"Library",exact:true}).click();
-    await expect(page.getByRole("heading",{name:"Evening-ridge-edited.png"})).toBeVisible();
     const other=await visitor.newPage();
-    await other.goto(base+"/demo");
-    await expect(other.getByRole("heading",{name:"Evening-ridge-edited.png"})).toHaveCount(0);
     await page.setViewportSize({width:390,height:820});
-    await page.getByRole("button",{name:"Reset demo"}).click();
-    await expect(page.getByRole("heading",{name:"Evening-ridge-edited.png"})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    expect(requests.filter((path)=>path.startsWith("/host/api/") && !["/host/api/config","/host/api/site"].includes(path))).toEqual([]);
     const signedIn=await page.request.post(base+"/api/session",{data:admin,headers:{"X-ImageHost-Request":"1"}});
     expect(signedIn.status()).toBe(200);
-    const siteOptions=await page.request.get(base+"/api/site");
-    const repositoryUrl="https://github.com/example/imagehost";
-    const savedOptions=await page.request.put(base+"/api/admin/site",{data:{...await siteOptions.json(),repositoryUrl},
+    const savedOptions=await page.request.put(base+"/api/admin/site",{data:{registration:true,galleries:false,defaultVisibility:"private"},
       headers:{"X-ImageHost-Request":"1"}});
     expect(savedOptions.status()).toBe(200);
     expect(await (await page.request.get(base+"/api/images")).json()).toEqual([]);
@@ -72,11 +55,8 @@ test("branded landing and demo work under a base path and never write to the rea
     await expect(administration.getByRole("link",{name:"User Management"})).toBeVisible();
     await expect(page.getByRole("navigation",{name:"Account",exact:true}).getByRole("link",{name:"My Profile"})).toBeVisible();
     await other.setViewportSize({width:390,height:820});
-    await other.goto(base+"/");
-    await expect(other.getByRole("link",{name:"GitHub",exact:true})).toHaveAttribute("href",repositoryUrl);
-    await expect(other.getByRole("link",{name:"GitHub repository",exact:true})).toHaveAttribute("href",repositoryUrl);
     const discordStatus=other.waitForResponse(response=>new URL(response.url()).pathname==="/host/api/auth/discord");
-    await other.getByRole("link",{name:"Register",exact:true}).click();
+    await other.goto(base+"/register");
     await expect(other).toHaveURL(base+"/register");
     expect(await (await discordStatus).json()).toEqual({enabled:false});
     await expect(other.getByRole("link",{name:"Continue with Discord"})).toHaveCount(0);
@@ -87,6 +67,9 @@ test("branded landing and demo work under a base path and never write to the rea
     await expect(other.getByRole("heading",{name:"My workspace"})).toBeVisible();
     await expect(other.getByRole("navigation",{name:"Main navigation"})).not.toBeVisible();
     await other.getByRole("button",{name:"Expand sidebar"}).click();
+    await expect(other.getByRole("link",{name:"Organizations",exact:true})).toBeVisible();
+    await expect(other.getByRole("link",{name:"Collections",exact:true})).toBeVisible();
+    await expect(other.getByRole("link",{name:"Shared with Me",exact:true})).toBeVisible();
     await expect(other.getByRole("navigation",{name:"Administration"})).toHaveCount(0);
     await other.getByRole("navigation",{name:"Account",exact:true}).getByRole("link",{name:"My Profile"}).click();
     await expect(other.getByRole("heading",{name:"My Profile"})).toBeVisible();

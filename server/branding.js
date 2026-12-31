@@ -47,7 +47,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[character]);
 
-export function brandedDocument(template, brand, page, privateInstance = false, basePath = "", selfHosted = false) {
+export function brandedDocument(template, brand, page, privateInstance = false, basePath = "") {
   const social = sharingMetadata(brand);
   const meta = (attribute, name, value) => value ? `<meta ${attribute}="${name}" content="${escapeHtml(value)}">` : "";
   const entries = [
@@ -67,9 +67,8 @@ export function brandedDocument(template, brand, page, privateInstance = false, 
     `<script type="application/json" id="imagehost-branding">${JSON.stringify(brand).replaceAll("<", "\\u003c")}</script>`,
   ];
   const registration = privateInstance ? ' data-ih-registration="closed"' : "";
-  const mode = selfHosted ? ' data-ih-self-hosted=""' : "";
   return template.replace(/(src|href)="(?:\.)?\/assets\//g, `$1="${basePath}/assets/`)
-    .replace('<html lang="en">', `<html lang="en" data-ih-theme="${brand.theme}" data-ih-base="${basePath}"${registration}${mode}>`)
+    .replace('<html lang="en">', `<html lang="en" data-ih-theme="${brand.theme}" data-ih-base="${basePath}"${registration}>`)
     .replace("<!-- runtime-branding -->", () => entries.join("\n"));
 }
 

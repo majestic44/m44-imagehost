@@ -4,5 +4,5 @@ RewriteEngine On
 RewriteRule "(^|/)\." - [F]
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^(?:assets/[^/]+|demo-assets/[^/]+|mark\.svg|generic-mark\.svg|software-notices\.(?:txt|json)|installation\.md)$ - [L]
+RewriteRule ^(?:assets/[^/]+|mark\.svg|generic-mark\.svg|software-notices\.(?:txt|json)|installation\.md)$ - [L]
 RewriteRule ^ index.php [L]

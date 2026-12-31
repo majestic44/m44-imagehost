@@ -16,7 +16,7 @@ import { createStudioLibrary, studioLibrary } from "./studio/library.js";
 import Library from "./workspace/Library.jsx";
 import { ActivateAccount, AdminUsers, ProfilePage } from "./workspace/Accounts.jsx";
 import { AdminOverview, Collections, Organizations, SecuritySettings, Shared } from "./workspace/Collaboration.jsx";
-import { Demo, Galleries, Landing, SoftwareNotices } from "./workspace/Public.jsx";
+import { Galleries, SoftwareNotices } from "./workspace/Public.jsx";
 import { DiscordSignIn } from "./workspace/Discord.jsx";
 import { Link, useResource } from "./workspace/common.jsx";
 
@@ -258,8 +258,6 @@ function App() {
   if (path === "/setup") return <><Setup /><Footer /></>;
   if (path === "/login" || path === "/register") return <AuthPage register={path === "/register"} />;
   if (path === "/activate") return <><ActivateAccount /><Footer /></>;
-  if (path === "/") return <><Landing /><Footer /></>;
-  if (path === "/demo") return <><Demo /><Footer /></>;
   if (path === "/software-notices") return <><SoftwareNotices /><Footer /></>;
   if (path === "/gallery" || path === "/galleries") return <><Galleries /><Footer /></>;
   if (!Object.hasOwn(pages, path)) return <PublicPage missing />;

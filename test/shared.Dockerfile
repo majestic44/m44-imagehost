@@ -12,6 +12,6 @@ RUN printf '%s\n' '<Directory /var/www/html>' 'AllowOverride All' 'Require all g
 WORKDIR /var/www
 COPY public/ html/
 COPY --chown=www-data:www-data private/ private/
-RUN mkdir html/imagehost && cp -a html/.htaccess html/*.* html/assets html/demo-assets html/imagehost/ \
+RUN mkdir html/imagehost && cp -a html/.htaccess html/*.* html/assets html/imagehost/ \
     && sed -i '/RewriteEngine On/a RewriteRule ^imagehost(/|$) - [L]' html/.htaccess
 ENV M44_PRIVATE_DIR=/var/www/private M44_ALLOW_HTTP=1
