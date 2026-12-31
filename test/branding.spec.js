@@ -34,7 +34,7 @@ test("the wizard and editor support portrait and landscape branding without a re
     await expect(page).toHaveURL(base + "/login");
     await expect(page.getByText("Field Office", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);
-    await page.goto(base + "/dashboard");
+    await page.goto(base);
     await expect(page).toHaveURL(base + "/login");
     const guestRegistration = await page.request.post(base + "/api/register", {
       headers: { "X-ImageHost-Request": "1" },
@@ -45,6 +45,20 @@ test("the wizard and editor support portrait and landscape branding without a re
     await page.getByLabel("Password", { exact: true }).fill("correct office passphrase");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(base + "/dashboard");
+    const workspaceNav = page.getByRole("navigation", { name: "Main navigation" });
+    for (const label of ["My Library", "Image Studio", "Multi-Screen Studio", "Collections", "Shared with Me", "Organizations"]) {
+      await expect(workspaceNav.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await page.goto(base + "/admin/security");
+    await expect(page.getByLabel("Public registration")).toBeVisible();
+    await expect(page.getByLabel("Public galleries")).toBeVisible();
+    await expect(page.getByLabel("Public landing page")).toHaveCount(0);
+    await expect(page.getByLabel("Interactive demo")).toHaveCount(0);
+    await expect(page.getByLabel("GitHub repository URL")).toHaveCount(0);
+    await page.getByLabel("Public galleries").check();
+    await page.getByRole("button", { name: "Save access settings" }).click();
+    await expect(page.getByText("Application access settings saved.")).toBeVisible();
+    expect(await (await page.request.get(base + "/api/site")).json()).toMatchObject({ galleries: true, landing: false, demo: false });
     await page.getByRole("link", { name: "Administration" }).click();
     await page.getByRole("link", { name: "Application Settings" }).click();
     await page.getByRole("main").getByRole("link", { name: "Branding" }).click();

@@ -30,7 +30,7 @@ export function setSetting(db, key, value) {
   db.prepare("INSERT INTO site_settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
 }
 
-export function installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, collectObject }) {
+export function installAccountRoutes(app, { db, json, limitRequests, input, requestError, publicOptions, hostedMode, collectObject }) {
   const admin = (id) => db.prepare(`SELECT ${accountFields} FROM users WHERE id = ?`).get(id);
   const current = (id) => db.prepare("SELECT id,email,password FROM users WHERE id = ? AND status = 'active'").get(id);
   const revoke = (id) => db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
@@ -253,9 +253,13 @@ export function installAccountRoutes(app, { db, json, limitRequests, input, requ
   app.put("/api/admin/site", requireAdmin, json, (req, res) => {
     const next = input(settings, req.body);
     transaction(db, () => {
-      setSetting(db, "public_options", JSON.stringify(next));
+      const { registration, galleries, defaultVisibility } = next;
+      const saved = hostedMode ? next : {
+        ...JSON.parse(getSetting(db, "public_options", "{}")), registration, galleries, defaultVisibility,
+      };
+      setSetting(db, "public_options", JSON.stringify(saved));
       audit(db, "site.public_options_changed", req.user.id);
     });
-    res.json(next);
+    res.json(publicOptions());
   });
 }

@@ -200,6 +200,8 @@ export function Shared() {
 }
 
 const boolNames = { registration:"Public registration", landing:"Public landing page", demo:"Interactive demo", galleries:"Public galleries" };
+const selfHosted = document.documentElement.hasAttribute("data-ih-self-hosted");
+const accessFields = Object.entries(boolNames).filter(([key]) => !selfHosted || key === "registration" || key === "galleries");
 export function SecuritySettings() {
   const settings = useResource("/api/admin/site");
   const audit = useResource("/api/admin/audit");
@@ -208,21 +210,21 @@ export function SecuritySettings() {
     {settings.value && <form className="ih-card ih-form-card" onSubmit={(event) => {
       const data = body(event);
       mutation.run(async () => {
-        settings.set(await api("/api/admin/site",{method:"PUT",data:{...data,...Object.fromEntries(
-          Object.keys(boolNames).map((key) => [key,data[key] === "on"])
+        settings.set(await api("/api/admin/site",{method:"PUT",data:{...settings.value,...data,...Object.fromEntries(
+          accessFields.map(([key]) => [key,data[key] === "on"])
         )}}));
       },"Application access settings saved.");
     }}>
-      {Object.entries(boolNames).map(([key,label]) => <label className="ih-inline" key={key}>
+      {accessFields.map(([key,label]) => <label className="ih-inline" key={key}>
         <input type="checkbox" name={key} defaultChecked={settings.value[key]} />{label}
       </label>)}
       <Field label="Default upload visibility"><select name="defaultVisibility" defaultValue={settings.value.defaultVisibility}>
         <option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option>
       </select></Field>
-      <Field label="GitHub repository URL">
+      {!selfHosted && <Field label="GitHub repository URL">
         <input name="repositoryUrl" type="url" defaultValue={settings.value.repositoryUrl} maxLength={512} aria-describedby="repository-url-help" />
         <span id="repository-url-help" className="ih-muted">Adds a public link to the source and installation resources on your landing page. Leave blank to hide it.</span>
-      </Field>
+      </Field>}
       <button className={primary} disabled={mutation.busy}>Save access settings</button>
     </form>}
     <DiscordSettings />

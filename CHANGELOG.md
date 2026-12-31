@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Self-hosted installs open at sign-in after setup and send signed-in members to the workspace. The public landing page and interactive demo are available in hosted mode.
+- Keep organizations, collections, invitations, sharing, the Image Library, both studios, and direct image links in the self-hosted workspace.
+- Public registration and galleries start off for new self-hosted installs. Administrators can enable them under Security.
+
 ## 1.2.0
 
 - Add an offline IONOS setup guide to the Shared Hosting ZIP. Operators can generate and download a private setup token without a shell.

@@ -6,6 +6,8 @@ Self-hosted ImageHost with per-installation application branding. The server ser
 
 Download the Docker or Apache/PHP distribution, demo assets, and SHA-256 checksums from [GitHub Releases](https://github.com/majestic44/m44-imagehost/releases).
 
+Self-hosted installs open at ImageHost sign-in after setup. The workspace includes the Image Library, both studios, organizations, collections, and sharing. Direct image links work independently of the dashboard. Public registration and galleries start off and can be enabled under **Administration → Security**.
+
 ## First run
 
 Requirements are Docker with Compose or Node.js 24+. Run these examples from the project directory in a shell that supports Bash syntax.
@@ -41,7 +43,7 @@ Switch to the tunnel configuration using the **same Compose project name** so th
 docker compose -p m44-imagehost -f compose.yaml -f compose.cloudflare.yaml up -d --build
 ```
 
-Set the dashboard route’s origin to `http://imagehost:8080`. The tunnel overlay defaults to `IMAGEHOST_PRIVATE_INSTANCE=true`, which sends signed-out visitors to ImageHost’s sign-in page and closes public registration. Existing accounts can sign in with their ImageHost credentials. Cloudflare Access is optional. To add it as a separate sign-in layer, configure an Access application for the dashboard hostname and enable Access token validation on its tunnel route.
+Set the dashboard route’s origin to `http://imagehost:8080`. Signed-out visitors reach ImageHost’s sign-in page by default. Cloudflare Access is optional. To add it as a separate sign-in layer, configure an Access application for the dashboard hostname and enable Access token validation on its tunnel route.
 
 For public image links, point the separate image hostname to `http://imagehost-media:8080`. The media service accepts GET and HEAD for direct image paths such as `/images/<uuid>.png` and supports extensionless links. Set Branding’s **Public image delivery base URL** to the HTTPS image hostname with `/images` appended. Set **Public application base URL** to the dashboard’s HTTPS origin. If you enable Cloudflare Access, apply it only to the dashboard hostname so external clients can fetch shared images without a login.
 
@@ -63,7 +65,7 @@ Open **Administration → Application Settings → Branding**. Changes are visib
 - Logo and social image inputs accept PNG, JPEG, WebP, and SVG. Favicons also accept ICO. SVG supports a restricted set of basic shapes, paths, inline colors, and numeric geometry. The server rasterizes allowed SVG and ICO to PNG. File extensions and browser MIME declarations do not determine the accepted type.
 - Logo uploads are limited to 2 MiB and 2048 pixels on either axis. Favicons are limited to 1 MiB and 512 pixels. Social images are limited to 4 MiB and 2048 pixels.
 - The optional footer credit can be hidden. The public **Software Notices** page and its plain-text download are available from the footer independently of that setting.
-- **Administration → Security → GitHub repository URL** adds a public link in the landing page navigation and self-hosting section. Use the HTTPS URL of the repository visitors should open. An empty setting hides both links.
+- To run a public product site with the landing page and demo, set `IMAGEHOST_MODE=hosted` in the deployment environment and enable those pages under **Administration → Security**. Hosted mode also supports a GitHub repository link on the landing page. Existing saved public-access settings are retained when switching modes.
 - **Administration → Security → Discord sign-in** lets operators enable Discord as an additional sign-in and registration method. It starts disabled. See [Discord setup](docs/discord-sign-in.md) for the application ID, callback, and tunnel configuration.
 - `GET /api/config` returns only the public identity fields. The backend checks administrator access for every branding write.
 

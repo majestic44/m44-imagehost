@@ -10,7 +10,7 @@ import { createApp } from "../server/app.js";
 test("branded landing and demo work under a base path and never write to the real library",async ({page,browser})=>{
   const directory=await mkdtemp(join(tmpdir(),"m44-release-browser-"));
   const token=randomBytes(32).toString("hex");
-  const service=createApp({directory,setupToken:token,secureCookies:false,basePath:"/host"});
+  const service=createApp({directory,setupToken:token,secureCookies:false,basePath:"/host",hostedMode:true});
   const listener=service.app.listen(0,"127.0.0.1");
   await once(listener,"listening");
   const base=`http://127.0.0.1:${listener.address().port}/host`;

@@ -93,18 +93,23 @@ test("protected bootstrap, runtime branding, asset validation, resets, backups a
   assert.equal((await server.request("/api/setup/verify", { method: "POST", key: token })).status, 409);
   assert.equal((await server.request("/api/admin/branding")).status, 401);
 
-  const member = await server.request("/api/register", { method: "POST", data: { ...credentials, email: "member@example.test" } });
-  assert.equal(member.status, 201);
   const upload = await sharp({ create: { width: 8, height: 8, channels: 4, background: "green" } }).png().toBuffer();
   const branded = { ...baseline, name: "Northfield Images", description: "Install description", tabTitle: "Northfield Portal",
     loginTitle: "Welcome back", loginDescription: "Staff access", accent: "#B45BDF", theme: "dark", attribution: false,
     appUrl: "https://portal.example.test", deliveryUrl: "https://cdn.example.test/pictures/", socialTitle: "Northfield Social" };
   const put = (cookie, data, write) => server.request("/api/admin/branding", { method: "PUT", cookie, data, write });
-  assert.equal((await put(cookieFrom(member), form({ branding: branded, revision: 1 }))).status, 403);
   const login = await server.request("/api/session", { method: "POST", data: credentials });
   assert.equal(login.status, 200);
   const cookie = cookieFrom(login);
   assert.match(login.headers.get("set-cookie"), /HttpOnly/);
+  const { user: invitedMember } = await (await server.request("/api/admin/users", {
+    method: "POST", cookie, data: { ...credentials, email: "member@example.test" },
+  })).json();
+  const member = await server.request("/api/session", {
+    method: "POST", data: { ...credentials, email: invitedMember.email },
+  });
+  assert.equal(member.status, 200);
+  assert.equal((await put(cookieFrom(member), form({ branding: branded, revision: 1 }))).status, 403);
   assert.equal((await put(cookie, form({ branding: branded, revision: 1 }), false)).status, 403);
   assert.equal((await put(cookie, form({ branding: { ...branded, name: "" }, revision: 1 }))).status, 422);
   assert.equal((await put(cookie, form({ branding: { ...branded, appUrl: "javascript:alert(1)" }, revision: 1 }))).status, 422);

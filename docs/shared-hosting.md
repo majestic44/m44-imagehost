@@ -4,6 +4,8 @@
 
 Open `START-HERE.html` from the extracted Shared Hosting ZIP for the offline, no-SSH IONOS walkthrough. The guide generates a setup token on your computer and lets you download the token file for upload through the hosting control panel.
 
+After setup, the domain or subdirectory opens ImageHost sign-in and signed-in members go to their workspace. Organizations, collections, and sharing are available. Administrators can opt into public registration and galleries under **Administration → Security**.
+
 1. Create a dedicated MariaDB or MySQL database and user with permissions to create the installation tables and read and write their contents.
 2. Extract the Shared Hosting ZIP from GitHub Releases. Point the site's document root to the extracted `public` directory. Keep the extracted `private` directory outside every web document root. PHP must be able to read its code and write configuration and media there. For a subdirectory installation, serve only the contents of `public` under that subdirectory and set `M44_PRIVATE_DIR` in the host's Apache environment to the absolute, non-public private directory. Apache must honor the included rewrite rules.
 3. Generate a cryptographically random setup token of at least 32 characters and place it in `private/setup-token.txt`. Restrict the file to the application user. For example, `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` generates a suitable value.

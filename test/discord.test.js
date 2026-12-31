@@ -80,6 +80,8 @@ test("optional Discord sign-in preserves password access, account boundaries and
     const passwordLogin = await write("/api/session",admin);
     assert.equal(passwordLogin.status,200);
     const adminCookie = cookies(passwordLogin);
+    const initialOptions = await (await send("/api/admin/site",{cookie:adminCookie})).json();
+    assert.equal((await write("/api/admin/site",{...initialOptions,registration:true},adminCookie,"PUT")).status,200);
     const localRegistration = await write("/api/register",local);
     assert.equal(localRegistration.status,201);
     const memberCookie = cookies(localRegistration);

@@ -60,10 +60,17 @@ function bootstrapGuard(): void {
     if (strlen($given)>512 || !hash_equals(hash('sha256',$token),hash('sha256',$given))) reject(401,'Enter the installation setup token.');
 }
 function installation(): ?array { return row('SELECT * FROM installation WHERE id=1'); }
-function siteOptions(): array {
+function hostedMode(): bool { return getenv('IMAGEHOST_MODE')==='hosted'; }
+function savedSiteOptions(): array {
     $settings=row("SELECT value FROM site_settings WHERE `key`='public_options'");
-    return ($settings ? json_decode($settings['value'],true,16,JSON_THROW_ON_ERROR) : []) +
-        ['registration'=>true,'landing'=>true,'demo'=>true,'galleries'=>true,'defaultVisibility'=>'private','repositoryUrl'=>''];
+    return $settings ? json_decode($settings['value'],true,16,JSON_THROW_ON_ERROR) : [];
+}
+function siteOptions(): array {
+    $hosted=hostedMode();
+    $defaults=['registration'=>$hosted,'landing'=>$hosted,'demo'=>$hosted,'galleries'=>$hosted,
+        'defaultVisibility'=>'private','repositoryUrl'=>''];
+    $restricted=$hosted ? [] : ['landing'=>false,'demo'=>false,'repositoryUrl'=>''];
+    return $restricted + savedSiteOptions() + $defaults;
 }
 function limits(array $data): array {
     return [integer($data['uploadLimit'] ?? null,1,hostUploadLimit()),integer($data['storageLimit'] ?? null,20,1048576)];
@@ -87,7 +94,8 @@ function htmlPage(string $title,array $brand,bool $closed): never {
     $head.='<script type="application/json" id="imagehost-branding">'.json_encode($brand,JSON_HEX_TAG|JSON_UNESCAPED_SLASHES).'</script>';
     $html=preg_replace('/(src|href)="(?:\.)?\/assets\//u','$1="'.$escape($base).'/assets/',$html);
     $html=str_replace('<html lang="en">','<html lang="en" data-ih-edition="shared-hosting" data-ih-base="'.$escape($base).
-        '" data-ih-theme="'.$escape($brand['theme']).'"'.($closed?' data-ih-registration="closed"':'').'>',$html);
+        '" data-ih-theme="'.$escape($brand['theme']).'"'.($closed?' data-ih-registration="closed"':'').
+        (hostedMode()?'':' data-ih-self-hosted=""').'>',$html);
     header('Cache-Control: no-store');
     header('Content-Type: text/html; charset=UTF-8');
     echo str_replace('<!-- runtime-branding -->',$head,$html);

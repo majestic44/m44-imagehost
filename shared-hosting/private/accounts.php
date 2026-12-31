@@ -218,9 +218,14 @@ function accountRoutes(string $path,string $method): void {
             $saved['defaultVisibility']=choice($data['defaultVisibility'] ?? null,['private','unlisted','public']);
             $saved['repositoryUrl']=publicUrl($data['repositoryUrl'] ?? '');
             if ($saved['repositoryUrl'] && !str_starts_with(strtolower($saved['repositoryUrl']),'https://')) reject(422,'Use an HTTPS repository URL.');
-            sql("INSERT INTO site_settings VALUES('public_options',?) ON DUPLICATE KEY UPDATE value=VALUES(value)",json_encode($saved,JSON_THROW_ON_ERROR));
-            audit('site.public_options_changed',$actor,null);
-            respond($saved);
+            atomic(function() use($saved,$actor) {
+                if (!hostedMode()) {
+                    $saved=array_intersect_key($saved,array_flip(['registration','galleries','defaultVisibility'])) + savedSiteOptions();
+                }
+                sql("INSERT INTO site_settings VALUES('public_options',?) ON DUPLICATE KEY UPDATE value=VALUES(value)",json_encode($saved,JSON_THROW_ON_ERROR));
+                audit('site.public_options_changed',$actor,null);
+            });
+            respond(siteOptions());
         }
     }
     if ($path==='/api/admin/audit' && $method==='GET') {

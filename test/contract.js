@@ -57,6 +57,22 @@ export async function runContract(base, { token, database, bootstrap } = {}) {
   await anonymous("/api/setup/verify","POST",undefined,409,token);
   await owner("/api/session","POST",{...admin,email:" ADMIN@EXAMPLE.TEST "});
   assert.equal((await decoded(owner("/api/session"))).user.role,"admin");
+  assert.equal((await anonymous("/","GET",undefined,302)).headers.get("location"),new URL(base+"/login").pathname);
+  assert.equal((await owner("/","GET",undefined,302)).headers.get("location"),new URL(base+"/dashboard").pathname);
+  const freshOptions=await decoded(anonymous("/api/site"));
+  assert.deepEqual(freshOptions,{
+    registration:false,landing:false,demo:false,galleries:false,defaultVisibility:"private",repositoryUrl:"",
+  });
+  await anonymous("/demo","GET",undefined,404);
+  await anonymous("/galleries","GET",undefined,404);
+  await editor("/api/register","POST",contributor,403);
+  const changed=await decoded(owner("/api/admin/site","PUT",{
+    ...freshOptions,registration:true,galleries:true,landing:true,demo:true,repositoryUrl:"https://example.test/source",
+  }));
+  assert.deepEqual(changed,{...freshOptions,registration:true,galleries:true});
+  assert.deepEqual(await decoded(anonymous("/api/site")),changed);
+  await anonymous("/demo","GET",undefined,404);
+  assert.equal((await anonymous("/","GET",undefined,302)).headers.get("location"),new URL(base+"/login").pathname);
   await editor("/api/register","POST",contributor,201);
   const invite=await decoded(owner("/api/admin/users","POST",{email:viewer.email},201));
   await observer("/api/account/activate","POST",{code:invite.code,password:viewer.password},204);
