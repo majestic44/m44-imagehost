@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
-import BrandMark from "../branding/BrandMark.jsx";
+import BrandLockup from "../branding/BrandLockup.jsx";
 import { useBranding } from "../branding/BrandingProvider.jsx";
 import { route } from "../api.js";
 import { Link, Status, useResource } from "./common.jsx";
@@ -8,7 +8,7 @@ import { Link, Status, useResource } from "./common.jsx";
 function PublicHeader({ settings }) {
   const { brand } = useBranding();
   return <header className="ih-landing-header">
-    <Link className="ih-brand-link" to="/"><BrandMark brand={brand} /><strong>{brand.name}</strong></Link>
+    <Link className="ih-brand-link" to="/" aria-label={brand.name}><BrandLockup brand={brand} /></Link>
     <nav className="ih-inline" aria-label="Public navigation">
       {settings?.galleries && <Link to="/galleries">Public galleries</Link>}
       <Link to="/login">Sign in</Link>
@@ -26,7 +26,7 @@ export function SoftwareNotices() {
 
   return <main className="ih-landing ih-notices">
     <header className="ih-landing-header">
-      <Link className="ih-brand-link" to="/"><BrandMark brand={brand} /><strong>{brand.name}</strong></Link>
+      <Link className="ih-brand-link" to="/" aria-label={brand.name}><BrandLockup brand={brand} /></Link>
     </header>
     <section className="ih-page" aria-labelledby="notices-title">
       <header className="ih-notices-heading">

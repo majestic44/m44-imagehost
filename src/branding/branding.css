@@ -106,6 +106,7 @@
   .ih-mini-portrait .ih-mini-rail { border: 0; border-bottom: 1px solid var(--ih-line); }
   .ih-mini-rail > div { display: flex; align-items: center; gap: .3rem; padding: .25rem; }
   .ih-mini-brand { display: flex; align-items: center; gap: .4rem; margin-bottom: .45rem; overflow-wrap: anywhere; }
+  .ih-mini-full-logo { display: block; width: auto; height: auto; min-width: 0; max-width: 100%; max-height: 28px; object-fit: contain; object-position: left center; }
   .ih-mini .ih-mark { width: 1.35rem; height: 1.35rem; border-radius: .35rem; }
   .ih-mini .ih-mark svg { width: .85rem; }
   .ih-mini-active { background: var(--ih-inset); border-radius: .3rem; }

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ArrowUpRight, Building2, ChevronDown, FolderOpen, GalleryHorizontal, HardDrive, Image, LayoutDashboard,
   Layers, LogOut, Palette, PanelLeft, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
 import { api, basePath, brandingForm, route } from "./api.js";
-import BrandMark from "./branding/BrandMark.jsx";
+import BrandLockup from "./branding/BrandLockup.jsx";
 import BrandingEditor from "./branding/BrandingEditor.jsx";
 import BrandingProvider, { useBranding } from "./branding/BrandingProvider.jsx";
 import { defaults } from "./branding/identity.js";
@@ -59,7 +59,7 @@ function AuthPage({ register }) {
 
   return <div className="ih-public-frame">
     <main className="ih-auth ih-card ih-form-card">
-      <Link className="ih-brand-link" to="/"><BrandMark brand={brand} /> <strong>{brand.name}</strong></Link>
+      <Link className="ih-brand-link" to="/" aria-label={brand.name}><BrandLockup brand={brand} /></Link>
       <div><h1>{register ? "Create account" : brand.loginTitle || "Sign in"}</h1>
         <p className="ih-muted">{register ? "Start with your own image library and choose who can see each image." :
           brand.loginDescription || brand.description}</p></div>
@@ -83,7 +83,7 @@ function PublicPage({ missing = false, error = false }) {
   const { brand } = useBranding();
   return <div className="ih-public-frame">
     <main className="ih-auth ih-card ih-form-card">
-      <Link className="ih-brand-link" to="/"><BrandMark brand={brand} /> <strong>{brand.name}</strong></Link>
+      <Link className="ih-brand-link" to="/" aria-label={brand.name}><BrandLockup brand={brand} /></Link>
       <h1>{error ? "Something went wrong" : missing ? "Page not found" : brand.name}</h1>
       <p className="ih-muted">{error ? "Reload the page and try again." : missing ? "The requested page could not be found." : brand.description}</p>
       <div className="ih-home-actions">
@@ -134,7 +134,7 @@ function Shell({ user, children }) {
   return <div className={`ih-shell${expanded ? "" : " ih-shell-collapsed"}`}>
     <header className="ih-workspace-header">
       <div className="ih-workspace-identity">
-        <Link className="ih-brand-link" to="/dashboard"><BrandMark brand={brand} /><strong>{brand.name}</strong></Link>
+        <Link className="ih-brand-link" to="/dashboard" aria-label={brand.name}><BrandLockup brand={brand} /></Link>
         <button type="button" className="ih-button ih-secondary ih-sidebar-toggle" aria-controls="ih-workspace-sidebar" aria-expanded={expanded}
           aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"} onClick={() => setExpanded(!expanded)}><PanelLeft size={18} /></button>
       </div>

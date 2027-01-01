@@ -72,16 +72,22 @@ test("the wizard and editor support portrait and landscape branding without a re
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2040a5"/></svg>');
     await page.getByLabel("Application logo", { exact: true }).setInputFiles({ name: "logo.svg", mimeType: "image/svg+xml", buffer: svg });
     await page.getByLabel("Browser favicon", { exact: true }).setInputFiles({ name: "favicon.svg", mimeType: "image/svg+xml", buffer: svg });
-    await expect(page.locator(".ih-mini")).toContainText("Ridgeline");
+    await expect(page.locator(".ih-mini-brand .ih-mini-full-logo")).toHaveAttribute("alt", "Ridgeline");
+    await expect(page.locator(".ih-mini-brand strong")).toHaveCount(0);
+    await expect(page.locator(".ih-mini-brand .ih-mark")).toHaveCount(0);
     await page.getByRole("button", { name: "Portrait" }).click();
     await expect(page.locator(".ih-mini")).toHaveClass(/ih-mini-portrait/);
     await page.getByRole("button", { name: "Sign-in" }).click();
     await expect(page.locator(".ih-mini")).toContainText("Ridgeline sign in");
+    await expect(page.locator(".ih-mini-brand .ih-mini-full-logo")).toHaveAttribute("alt", "Ridgeline");
+    await expect(page.locator(".ih-mini-brand strong")).toHaveCount(0);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("status")).toHaveText("Branding changes saved.");
     await expect(page).toHaveTitle("Branding · Ridgeline workspace");
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /\/branding-assets\/[a-f0-9]{64}$/);
-    await expect(page.locator('.ih-workspace-header .ih-brand-link img')).toHaveAttribute("src", /\/branding-assets\/[a-f0-9]{64}$/);
+    await expect(page.locator('.ih-workspace-header .ih-brand-link .ih-full-brand-logo')).toHaveAttribute("src", /\/branding-assets\/[a-f0-9]{64}$/);
+    await expect(page.locator('.ih-workspace-header .ih-brand-link strong')).toHaveCount(0);
+    await expect(page.locator('.ih-workspace-header .ih-brand-link .ih-mark')).toHaveCount(0);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Ridgeline");
     await expect(page.locator("html")).toHaveAttribute("data-ih-theme", "dark");
     await expect(page.locator(".ih-app")).toHaveCSS("--ih-accent", "#2040A5");
@@ -107,6 +113,8 @@ test("the wizard and editor support portrait and landscape branding without a re
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("status")).toHaveText("Branding changes saved.");
     await expect(page.locator(".ih-footer")).toContainText("Powered by M44 ImageHost");
+    await expect(page.locator(".ih-workspace-header .ih-brand-link strong")).toHaveText("M44 ImageHost");
+    await expect(page.locator(".ih-workspace-header .ih-brand-link .ih-full-brand-logo")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Software notices" })).toBeVisible();
   } finally {
     server.closeAllConnections();

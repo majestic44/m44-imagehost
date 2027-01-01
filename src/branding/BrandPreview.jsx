@@ -1,6 +1,6 @@
 import { FolderOpen, Image, LayoutDashboard, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import BrandMark from "./BrandMark.jsx";
+import BrandLockup from "./BrandLockup.jsx";
 import { accentStyle, defaults, iconUrl, pageTitle } from "./identity.js";
 import { route } from "../api.js";
 
@@ -30,7 +30,7 @@ export default function BrandPreview({ brand }) {
         </div>
         {screen === "Dashboard" ? <div className="ih-mini-dashboard">
           <div className="ih-mini-rail">
-            <div className="ih-mini-brand"><BrandMark brand={brand} /><strong>{brand.name}</strong></div>
+            <div className="ih-mini-brand"><BrandLockup brand={brand} preview /></div>
             <div className="ih-mini-active"><LayoutDashboard size={12} />Dashboard</div>
             <div><FolderOpen size={12} />Image Library</div>
           </div>
@@ -41,7 +41,7 @@ export default function BrandPreview({ brand }) {
             <div className="ih-mini-images" aria-hidden="true"><Image /><Image /><Image /></div>
           </div>
         </div> : <div className="ih-mini-login">
-          <div className="ih-mini-brand"><BrandMark brand={brand} /><strong>{brand.name}</strong></div>
+          <div className="ih-mini-brand"><BrandLockup brand={brand} preview /></div>
           <strong>{brand.loginTitle || "Sign in"}</strong>
           <p>{brand.loginDescription || brand.description}</p>
           <span className="ih-mini-action">Sign in</span>

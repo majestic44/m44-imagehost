@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+- Display custom application logos as full brand lockups in workspace, authentication, public headers, and branding previews instead of square icons with duplicate names.
+- Preserve logo proportions, responsive sizing, accessible names, and default branding when a logo is missing or fails to load.
+- Retain the self-hosted-only Docker and Shared Hosting distribution scope.
+
 ## 1.3.1
 
 - Publish self-hosted-only Docker and Shared Hosting packages. The packages exclude the hosted storefront, interactive demo, and demo assets.
